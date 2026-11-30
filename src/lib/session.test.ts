@@ -40,6 +40,12 @@ describe('getCurrentUser', () => {
     expect(await getCurrentUser()).toEqual({ id: 'u1', name: 'u1', email: 'u1@example.com', isAnonymous: false })
   })
 
+  it('reads the session without renewing it (rendering cannot write the cookie)', async () => {
+    getSession.mockResolvedValue(null)
+    await getCurrentUser()
+    expect(getSession).toHaveBeenCalledWith(expect.objectContaining({ query: { disableRefresh: true } }))
+  })
+
   it('bumps lastSeenAt for a guest seen more than an hour ago', async () => {
     const old = new Date(Date.now() - 2 * 3600_000)
     const u = await makeUser('g1', true, old)
