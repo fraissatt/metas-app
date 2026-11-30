@@ -11,6 +11,13 @@ import { passwordResetEmail, RESET_TOKEN_TTL_SECONDS } from '@/lib/password-rese
 
 // Counters live in the database (table rateLimit): on Vercel every serverless
 // instance has its own memory, so an in-memory limit is easy to sidestep.
+/**
+ * A session lasts 30 days and is renewed (database row and cookie) at most
+ * once a day of use. The renewal only sticks when it happens in a Route
+ * Handler: see SessionKeepAlive and getCurrentUser.
+ */
+export const sessionOptions = { expiresIn: 30 * 24 * 3600, updateAge: 24 * 3600 }
+
 export const rateLimitOptions = (enabled: boolean) => ({ enabled, storage: 'database' as const })
 
 /**
@@ -45,6 +52,7 @@ export function runAfterResponse(work: Promise<unknown>): void {
 
 export const auth = betterAuth({
   database: prismaAdapter(prisma, { provider: 'postgresql' }),
+  session: sessionOptions,
   advanced: { backgroundTasks: { handler: runAfterResponse } },
   emailAndPassword: {
     enabled: true,

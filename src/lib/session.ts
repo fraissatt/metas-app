@@ -11,8 +11,13 @@ const LAST_SEEN_THROTTLE_MS = 3600_000
 
 // cache(): the layout, the header and every data function ask for the user
 // in the same request; this keeps it to one session lookup.
+//
+// disableRefresh: a page render cannot write cookies. Renewing here pushed the
+// expiry forward in the database while the cookie kept the Max-Age it got at
+// sign-in, so the browser dropped it and the person was signed out.
+// SessionKeepAlive renews through /api/auth/get-session instead.
 export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
-  const session = await auth.api.getSession({ headers: await headers() })
+  const session = await auth.api.getSession({ headers: await headers(), query: { disableRefresh: true } })
   if (!session) return null
 
   const user = session.user as typeof session.user & { isAnonymous?: boolean | null; lastSeenAt?: Date | string | null }
