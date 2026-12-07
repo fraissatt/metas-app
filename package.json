@@ -51,7 +51,7 @@
     "@vitejs/plugin-react": "^5.2.0",
     "dotenv": "^17.4.2",
     "dotenv-cli": "^11.1.0",
-    "eslint": "^9",
+    "eslint": "^10",
     "eslint-config-next": "16.4.6",
     "jsdom": "^29.1.1",
     "shadcn": "^4.23.1",
